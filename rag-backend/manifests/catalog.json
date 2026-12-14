@@ -1,0 +1,795 @@
+[
+  {
+    "provider": "gmail",
+    "name": "gmail.search",
+    "description": "Search Gmail messages matching a query string.",
+    "risk": "READ",
+    "untrusted_output": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {"type": "string", "description": "Gmail search query"},
+        "max_results": {"type": "integer", "default": 5}
+      },
+      "required": ["query"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
+  },
+  {
+    "provider": "gmail",
+    "name": "gmail.read",
+    "description": "Read a specific Gmail message by ID.",
+    "risk": "READ",
+    "untrusted_output": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {"message_id": {"type": "string"}},
+      "required": ["message_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
+  },
+  {
+    "provider": "gmail",
+    "name": "gmail.summarize_thread",
+    "description": "Summarize a Gmail conversation thread by thread ID.",
+    "risk": "READ",
+    "untrusted_output": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {"thread_id": {"type": "string"}},
+      "required": ["thread_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/gmail.readonly"]
+  },
+  {
+    "provider": "gmail",
+    "name": "gmail.draft",
+    "description": "Create a Gmail draft without sending.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "to": {"type": "array", "items": {"type": "string"}},
+        "subject": {"type": "string"},
+        "body": {"type": "string"}
+      },
+      "required": ["to", "subject", "body"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/gmail.modify"]
+  },
+  {
+    "provider": "gmail",
+    "name": "gmail.send",
+    "description": "Send an email from the user's Gmail account.",
+    "risk": "SENSITIVE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "to": {"type": "array", "items": {"type": "string"}},
+        "subject": {"type": "string"},
+        "body": {"type": "string"},
+        "cc": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["to", "subject", "body"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/gmail.send"],
+    "confirmation_template": "Send email to {to} with subject '{subject}'?"
+  },
+  {
+    "provider": "gmail",
+    "name": "gmail.reply",
+    "description": "Reply to an existing Gmail thread.",
+    "risk": "SENSITIVE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "thread_id": {"type": "string"},
+        "to": {"type": "string"},
+        "subject": {"type": "string"},
+        "body": {"type": "string"}
+      },
+      "required": ["thread_id", "to", "body"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/gmail.send"],
+    "confirmation_template": "Reply to {to} on thread '{subject}'?"
+  },
+  {
+    "provider": "gmail",
+    "name": "gmail.label",
+    "description": "Apply or remove labels on a Gmail message.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "message_id": {"type": "string"},
+        "add_labels": {"type": "array", "items": {"type": "string"}},
+        "remove_labels": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["message_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/gmail.modify"]
+  },
+  {
+    "provider": "gmail",
+    "name": "gmail.archive",
+    "description": "Archive a Gmail message (remove INBOX label).",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"message_id": {"type": "string"}},
+      "required": ["message_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/gmail.modify"]
+  },
+  {
+    "provider": "gmail",
+    "name": "gmail.trash",
+    "description": "Move a Gmail message to Trash.",
+    "risk": "SENSITIVE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"message_id": {"type": "string"}},
+      "required": ["message_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/gmail.modify"],
+    "confirmation_template": "Move email {message_id} to Trash?"
+  },
+  {
+    "provider": "calendar",
+    "name": "calendar.list_events",
+    "description": "List upcoming Google Calendar events.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "time_min": {"type": "string"},
+        "time_max": {"type": "string"},
+        "max_results": {"type": "integer", "default": 10}
+      }
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/calendar.readonly"]
+  },
+  {
+    "provider": "calendar",
+    "name": "calendar.find_free_slots",
+    "description": "Find free time slots in Google Calendar.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "date": {"type": "string"},
+        "duration_minutes": {"type": "integer", "default": 30}
+      },
+      "required": ["date"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/calendar.readonly"]
+  },
+  {
+    "provider": "calendar",
+    "name": "calendar.create_event",
+    "description": "Create a Google Calendar event, optionally with a Google Meet link and attendees.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string"},
+        "start": {"type": "string"},
+        "end": {"type": "string"},
+        "description": {"type": "string"},
+        "attendees": {"type": "array", "items": {"type": "string"}},
+        "add_meet": {"type": "boolean", "default": false}
+      },
+      "required": ["title", "start", "end"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/calendar.events"],
+    "confirmation_template": "Schedule '{title}' with {attendees}?"
+  },
+  {
+    "provider": "calendar",
+    "name": "calendar.update_event",
+    "description": "Update an existing Google Calendar event.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "event_id": {"type": "string"},
+        "title": {"type": "string"},
+        "start": {"type": "string"},
+        "end": {"type": "string"},
+        "description": {"type": "string"}
+      },
+      "required": ["event_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/calendar.events"]
+  },
+  {
+    "provider": "calendar",
+    "name": "calendar.delete_event",
+    "description": "Delete a Google Calendar event.",
+    "risk": "SENSITIVE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"event_id": {"type": "string"}},
+      "required": ["event_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/calendar.events"],
+    "confirmation_template": "Delete calendar event {event_id}?"
+  },
+  {
+    "provider": "calendar",
+    "name": "calendar.add_meet_link",
+    "description": "Add a Google Meet conference link to an existing calendar event.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"event_id": {"type": "string"}},
+      "required": ["event_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/calendar.events"]
+  },
+  {
+    "provider": "drive",
+    "name": "drive.search",
+    "description": "Search files in Google Drive.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {"query": {"type": "string"}, "max_results": {"type": "integer", "default": 10}},
+      "required": ["query"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/drive.readonly"]
+  },
+  {
+    "provider": "drive",
+    "name": "drive.read_file",
+    "description": "Read metadata or text content of a Google Drive file.",
+    "risk": "READ",
+    "untrusted_output": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {"file_id": {"type": "string"}},
+      "required": ["file_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/drive.readonly"]
+  },
+  {
+    "provider": "drive",
+    "name": "drive.create_folder",
+    "description": "Create a folder in Google Drive.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "parent_id": {"type": "string"}},
+      "required": ["name"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/drive.file"]
+  },
+  {
+    "provider": "drive",
+    "name": "drive.upload",
+    "description": "Upload a text/JSON file to Google Drive.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "content": {"type": "string"}, "mime_type": {"type": "string"}},
+      "required": ["name", "content"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/drive.file"]
+  },
+  {
+    "provider": "drive",
+    "name": "drive.share",
+    "description": "Share a Google Drive file with a specific user email.",
+    "risk": "SENSITIVE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "file_id": {"type": "string"},
+        "email": {"type": "string"},
+        "role": {"type": "string", "enum": ["reader", "commenter", "writer"], "default": "reader"}
+      },
+      "required": ["file_id", "email"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/drive.file"],
+    "confirmation_template": "Share Drive file {file_id} with {email} as {role}?"
+  },
+  {
+    "provider": "drive",
+    "name": "drive.move",
+    "description": "Move a Google Drive file into another folder.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"file_id": {"type": "string"}, "folder_id": {"type": "string"}},
+      "required": ["file_id", "folder_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/drive.file"]
+  },
+  {
+    "provider": "drive",
+    "name": "drive.delete",
+    "description": "Delete a Google Drive file.",
+    "risk": "SENSITIVE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"file_id": {"type": "string"}},
+      "required": ["file_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/drive.file"],
+    "confirmation_template": "Delete Drive file {file_id}?"
+  },
+  {
+    "provider": "docs",
+    "name": "docs.create",
+    "description": "Create a new Google Doc.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"title": {"type": "string"}, "content": {"type": "string"}},
+      "required": ["title"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/documents"]
+  },
+  {
+    "provider": "docs",
+    "name": "docs.read",
+    "description": "Read a Google Doc's text content.",
+    "risk": "READ",
+    "untrusted_output": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {"document_id": {"type": "string"}},
+      "required": ["document_id"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/documents"]
+  },
+  {
+    "provider": "docs",
+    "name": "docs.append",
+    "description": "Append text to an existing Google Doc.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"document_id": {"type": "string"}, "text": {"type": "string"}},
+      "required": ["document_id", "text"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/documents"]
+  },
+  {
+    "provider": "docs",
+    "name": "docs.replace_text",
+    "description": "Find and replace text inside a Google Doc.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"document_id": {"type": "string"}, "find": {"type": "string"}, "replace": {"type": "string"}},
+      "required": ["document_id", "find", "replace"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/documents"]
+  },
+  {
+    "provider": "sheets",
+    "name": "sheets.read_range",
+    "description": "Read values from a Google Sheet range.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {"spreadsheet_id": {"type": "string"}, "range": {"type": "string"}},
+      "required": ["spreadsheet_id", "range"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/spreadsheets"]
+  },
+  {
+    "provider": "sheets",
+    "name": "sheets.append_rows",
+    "description": "Append rows to a Google Sheet.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"spreadsheet_id": {"type": "string"}, "range": {"type": "string"}, "values": {"type": "array"}},
+      "required": ["spreadsheet_id", "range", "values"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/spreadsheets"]
+  },
+  {
+    "provider": "sheets",
+    "name": "sheets.update_range",
+    "description": "Update values in a Google Sheet range.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"spreadsheet_id": {"type": "string"}, "range": {"type": "string"}, "values": {"type": "array"}},
+      "required": ["spreadsheet_id", "range", "values"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/spreadsheets"]
+  },
+  {
+    "provider": "sheets",
+    "name": "sheets.create",
+    "description": "Create a new Google Spreadsheet.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"title": {"type": "string"}},
+      "required": ["title"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/spreadsheets"]
+  },
+  {
+    "provider": "tasks",
+    "name": "tasks.list",
+    "description": "List Google Tasks.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {"tasklist": {"type": "string", "default": "@default"}}},
+    "required_scopes": ["https://www.googleapis.com/auth/tasks"]
+  },
+  {
+    "provider": "tasks",
+    "name": "tasks.create",
+    "description": "Create a Google Task.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"title": {"type": "string"}, "notes": {"type": "string"}, "due": {"type": "string"}},
+      "required": ["title"]
+    },
+    "required_scopes": ["https://www.googleapis.com/auth/tasks"]
+  },
+  {
+    "provider": "tasks",
+    "name": "tasks.complete",
+    "description": "Mark a Google Task as completed.",
+    "risk": "WRITE",
+    "input_schema": {"type": "object", "properties": {"task_id": {"type": "string"}}, "required": ["task_id"]},
+    "required_scopes": ["https://www.googleapis.com/auth/tasks"]
+  },
+  {
+    "provider": "tasks",
+    "name": "tasks.delete",
+    "description": "Delete a Google Task.",
+    "risk": "SENSITIVE",
+    "input_schema": {"type": "object", "properties": {"task_id": {"type": "string"}}, "required": ["task_id"]},
+    "required_scopes": ["https://www.googleapis.com/auth/tasks"],
+    "confirmation_template": "Delete task {task_id}?"
+  },
+  {
+    "provider": "contacts",
+    "name": "contacts.search",
+    "description": "Search Google Contacts by name or email.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    "required_scopes": ["https://www.googleapis.com/auth/contacts.readonly"]
+  },
+  {
+    "provider": "slack",
+    "name": "slack.list_channels",
+    "description": "List Slack channels.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 20}}},
+    "required_scopes": ["channels:read"]
+  },
+  {
+    "provider": "slack",
+    "name": "slack.search_messages",
+    "description": "Search Slack messages.",
+    "risk": "READ",
+    "untrusted_output": true,
+    "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    "required_scopes": ["search:read"]
+  },
+  {
+    "provider": "slack",
+    "name": "slack.post_message",
+    "description": "Post a message to a Slack channel.",
+    "risk": "SENSITIVE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"channel": {"type": "string"}, "text": {"type": "string"}},
+      "required": ["channel", "text"]
+    },
+    "required_scopes": ["chat:write"],
+    "confirmation_template": "Post to Slack channel {channel}: '{text}'?"
+  },
+  {
+    "provider": "slack",
+    "name": "slack.dm",
+    "description": "Send a Slack direct message.",
+    "risk": "SENSITIVE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"user": {"type": "string"}, "text": {"type": "string"}},
+      "required": ["user", "text"]
+    },
+    "required_scopes": ["im:write"],
+    "confirmation_template": "Send Slack DM to {user}: '{text}'?"
+  },
+  {
+    "provider": "jira",
+    "name": "jira.search_issues",
+    "description": "Search Jira issues using JQL.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {"jql": {"type": "string"}}, "required": ["jql"]},
+    "required_scopes": ["read:jira-work"]
+  },
+  {
+    "provider": "jira",
+    "name": "jira.get_issue",
+    "description": "Get details for a Jira issue.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {"issue_key": {"type": "string"}}, "required": ["issue_key"]},
+    "required_scopes": ["read:jira-work"]
+  },
+  {
+    "provider": "jira",
+    "name": "jira.create_issue",
+    "description": "Create a Jira issue.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "project": {"type": "string"},
+        "summary": {"type": "string"},
+        "description": {"type": "string"},
+        "issue_type": {"type": "string", "default": "Task"}
+      },
+      "required": ["project", "summary"]
+    },
+    "required_scopes": ["write:jira-work"],
+    "confirmation_template": "Create Jira issue in {project}: '{summary}'?"
+  },
+  {
+    "provider": "jira",
+    "name": "jira.comment",
+    "description": "Add a comment to a Jira issue.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"issue_key": {"type": "string"}, "body": {"type": "string"}},
+      "required": ["issue_key", "body"]
+    },
+    "required_scopes": ["write:jira-work"]
+  },
+  {
+    "provider": "jira",
+    "name": "jira.transition",
+    "description": "Transition a Jira issue status.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"issue_key": {"type": "string"}, "transition_id": {"type": "string"}},
+      "required": ["issue_key", "transition_id"]
+    },
+    "required_scopes": ["write:jira-work"]
+  },
+  {
+    "provider": "github",
+    "name": "github.list_repos",
+    "description": "List GitHub repositories owned by or accessible to the user.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {"per_page": {"type": "integer", "default": 20}}
+    },
+    "required_scopes": ["repo"]
+  },
+  {
+    "provider": "github",
+    "name": "github.list_prs",
+    "description": "List GitHub pull requests in a repository.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {"repo": {"type": "string"}}, "required": ["repo"]},
+    "required_scopes": ["repo"]
+  },
+  {
+    "provider": "github",
+    "name": "github.get_pr",
+    "description": "Get details of a GitHub pull request.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {"repo": {"type": "string"}, "pr_number": {"type": "integer"}},
+      "required": ["repo", "pr_number"]
+    },
+    "required_scopes": ["repo"]
+  },
+  {
+    "provider": "github",
+    "name": "github.create_issue",
+    "description": "Create a GitHub issue.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"repo": {"type": "string"}, "title": {"type": "string"}, "body": {"type": "string"}},
+      "required": ["repo", "title"]
+    },
+    "required_scopes": ["repo"]
+  },
+  {
+    "provider": "github",
+    "name": "github.comment",
+    "description": "Comment on a GitHub issue or PR.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"repo": {"type": "string"}, "issue_number": {"type": "integer"}, "body": {"type": "string"}},
+      "required": ["repo", "issue_number", "body"]
+    },
+    "required_scopes": ["repo"]
+  },
+  {
+    "provider": "notion",
+    "name": "notion.search",
+    "description": "Search Notion pages and databases.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    "required_scopes": ["read_content"]
+  },
+  {
+    "provider": "notion",
+    "name": "notion.read_page",
+    "description": "Read a Notion page.",
+    "risk": "READ",
+    "untrusted_output": true,
+    "input_schema": {"type": "object", "properties": {"page_id": {"type": "string"}}, "required": ["page_id"]},
+    "required_scopes": ["read_content"]
+  },
+  {
+    "provider": "notion",
+    "name": "notion.create_page",
+    "description": "Create a Notion page.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"parent_id": {"type": "string"}, "title": {"type": "string"}, "content": {"type": "string"}},
+      "required": ["parent_id", "title"]
+    },
+    "required_scopes": ["insert_content"]
+  },
+  {
+    "provider": "notion",
+    "name": "notion.append_block",
+    "description": "Append text block to a Notion page.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"page_id": {"type": "string"}, "text": {"type": "string"}},
+      "required": ["page_id", "text"]
+    },
+    "required_scopes": ["update_content"]
+  },
+  {
+    "provider": "trello",
+    "name": "trello.list_boards",
+    "description": "List Trello boards.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {}},
+    "required_scopes": ["read"]
+  },
+  {
+    "provider": "trello",
+    "name": "trello.create_card",
+    "description": "Create a Trello card.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"list_id": {"type": "string"}, "name": {"type": "string"}, "desc": {"type": "string"}},
+      "required": ["list_id", "name"]
+    },
+    "required_scopes": ["write"]
+  },
+  {
+    "provider": "teams",
+    "name": "teams.list_channels",
+    "description": "List Microsoft Teams channels.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {"team_id": {"type": "string"}}, "required": ["team_id"]},
+    "required_scopes": ["ChannelMessage.Send"]
+  },
+  {
+    "provider": "teams",
+    "name": "teams.post_message",
+    "description": "Post a message to a Microsoft Teams channel.",
+    "risk": "SENSITIVE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"team_id": {"type": "string"}, "channel_id": {"type": "string"}, "text": {"type": "string"}},
+      "required": ["team_id", "channel_id", "text"]
+    },
+    "required_scopes": ["ChannelMessage.Send"],
+    "confirmation_template": "Post to Teams channel {channel_id}: '{text}'?"
+  },
+  {
+    "provider": "zoom",
+    "name": "zoom.list_meetings",
+    "description": "List upcoming Zoom meetings.",
+    "risk": "READ",
+    "input_schema": {"type": "object", "properties": {}},
+    "required_scopes": ["meeting:read"]
+  },
+  {
+    "provider": "zoom",
+    "name": "zoom.create_meeting",
+    "description": "Create a Zoom meeting.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {"topic": {"type": "string"}, "start_time": {"type": "string"}, "duration": {"type": "integer", "default": 30}},
+      "required": ["topic"]
+    },
+    "required_scopes": ["meeting:write"]
+  },
+  {
+    "provider": "internal",
+    "name": "tasks.create_local",
+    "description": "Create a task in the user's local S5project task list.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "priority": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH"], "default": "MEDIUM"}
+      },
+      "required": ["title"]
+    }
+  },
+  {
+    "provider": "internal",
+    "name": "events.create_local",
+    "description": "Create an event in the user's local S5project calendar.",
+    "risk": "WRITE",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string"},
+        "start_time": {"type": "string"},
+        "end_time": {"type": "string"},
+        "description": {"type": "string"},
+        "location": {"type": "string"}
+      },
+      "required": ["title", "start_time", "end_time"]
+    }
+  },
+  {
+    "provider": "internal",
+    "name": "knowledge.ask",
+    "description": "Search the internal company knowledge base.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {"query": {"type": "string"}},
+      "required": ["query"]
+    }
+  },
+  {
+    "provider": "internal",
+    "name": "skills.recommend",
+    "description": "Get personalized skill recommendations for the user.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {"department": {"type": "string"}}
+    }
+  },
+  {
+    "provider": "internal",
+    "name": "internal.cross_search",
+    "description": "Search across all connected services and local knowledge base in one query.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {"query": {"type": "string"}},
+      "required": ["query"]
+    }
+  },
+  {
+    "provider": "internal",
+    "name": "digest.today",
+    "description": "Get today's critical digest: urgent/unread emails, upcoming meetings, local events, and daily advice.",
+    "risk": "READ",
+    "input_schema": {
+      "type": "object",
+      "properties": {}
+    }
+  }
+]

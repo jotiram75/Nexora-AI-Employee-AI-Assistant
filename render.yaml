@@ -1,0 +1,79 @@
+# Fallback infrastructure blueprint: Render Free Web Services (512 MB RAM) + Upstash Redis + Neon PostgreSQL
+# NOTE: Manual provisioning only. Heavy ONNX inference is disabled to fit within Render's 512 MB RAM limit.
+services:
+  - type: web
+    name: s5project-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/chat/health
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx256m -XX:MaxRAMPercentage=60.0"
+      - key: DB_POOL_MAX_SIZE
+        value: "5"
+      - key: DB_POOL_MIN_IDLE
+        value: "1"
+      - key: HTTP_MAX_THREADS
+        value: "40"
+      - key: JPA_DDL_AUTO
+        value: "validate"
+      - key: FLYWAY_ENABLED
+        value: "true"
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: RAG_API_BASE_URL
+        sync: false
+      - key: REDIS_HOST
+        sync: false
+      - key: REDIS_PORT
+        value: "6379"
+      - key: REDIS_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: TOKEN_ENC_KEY
+        sync: false
+      - key: INTERNAL_VAULT_SECRET
+        sync: false
+      - key: APP_ALLOWED_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+
+  - type: web
+    name: s5project-rag
+    runtime: docker
+    dockerfilePath: ./rag-backend/Dockerfile
+    dockerContext: ./rag-backend
+    plan: free
+    healthCheckPath: /health
+    dockerCommand: uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1
+    envVars:
+      - key: ENABLE_ONNX_EMBEDDINGS
+        value: "false"
+      - key: EMBEDDING_BACKEND
+        value: "trigram"
+      - key: RAG_DB_POOL_MIN_SIZE
+        value: "1"
+      - key: RAG_DB_POOL_MAX_SIZE
+        value: "5"
+      - key: LLM_PROVIDER
+        value: "gemini"
+      - key: LLM_MODEL
+        value: "gemini-2.5-flash"
+      - key: LLM_API_KEY
+        sync: false
+      - key: RAG_DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: INTERNAL_VAULT_SECRET
+        sync: false
+      - key: ALLOW_EXTERNAL_CONFIDENTIAL_DATA
+        value: "false"

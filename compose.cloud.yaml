@@ -1,0 +1,170 @@
+name: s5project-cloud
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - "redis-server"
+      - "--appendonly"
+      - "yes"
+      - "--appendfsync"
+      - "everysec"
+      - "--maxmemory-policy"
+      - "noeviction"
+      - "--requirepass"
+      - "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.cloud}"
+    volumes:
+      - redis_cloud_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cloud
+
+  rag:
+    build:
+      context: ./rag-backend
+      dockerfile: Dockerfile
+      args:
+        INSTALL_ONNX: ${INSTALL_ONNX:-true}
+    restart: unless-stopped
+    environment:
+      RAG_DATABASE_URL: ${RAG_DATABASE_URL:?Set Neon RAG_DATABASE_URL in .env.cloud}
+      RAG_DB_POOL_MIN_SIZE: ${RAG_DB_POOL_MIN_SIZE:-2}
+      RAG_DB_POOL_MAX_SIZE: ${RAG_DB_POOL_MAX_SIZE:-10}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.cloud}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.5-flash}
+      LLM_API_KEY: ${LLM_API_KEY:?Set Gemini LLM_API_KEY in .env.cloud}
+      LLM_FALLBACK_PROVIDER: ${LLM_FALLBACK_PROVIDER:-}
+      LLM_FALLBACK_MODEL: ${LLM_FALLBACK_MODEL:-}
+      LLM_FALLBACK_API_KEY: ${LLM_FALLBACK_API_KEY:-}
+      ALLOW_EXTERNAL_CONFIDENTIAL_DATA: ${ALLOW_EXTERNAL_CONFIDENTIAL_DATA:-false}
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-auto}
+      ENABLE_ONNX_EMBEDDINGS: ${ENABLE_ONNX_EMBEDDINGS:-false}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      EMBEDDING_VERSION: ${EMBEDDING_VERSION:-}
+      ONNX_MODEL_PATH: ${ONNX_MODEL_PATH:-}
+      ONNX_TOKENIZER_PATH: ${ONNX_TOKENIZER_PATH:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:-employee-documents}
+      VAULT_API_BASE_URL: http://api:8081
+      INTERNAL_VAULT_SECRET: ${INTERNAL_VAULT_SECRET:?Set INTERNAL_VAULT_SECRET in .env.cloud}
+      AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-8}
+      AGENT_STRICT_WRITE_CONFIRM: ${AGENT_STRICT_WRITE_CONFIRM:-false}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - cloud
+
+  worker:
+    build:
+      context: ./rag-backend
+      dockerfile: Dockerfile
+      args:
+        INSTALL_ONNX: ${INSTALL_ONNX:-true}
+    command: ["python", "worker.py"]
+    restart: unless-stopped
+    environment:
+      RAG_DATABASE_URL: ${RAG_DATABASE_URL:?Set Neon RAG_DATABASE_URL in .env.cloud}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.cloud}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-2.5-flash}
+      LLM_API_KEY: ${LLM_API_KEY:?Set Gemini LLM_API_KEY in .env.cloud}
+      LLM_FALLBACK_PROVIDER: ${LLM_FALLBACK_PROVIDER:-}
+      LLM_FALLBACK_MODEL: ${LLM_FALLBACK_MODEL:-}
+      LLM_FALLBACK_API_KEY: ${LLM_FALLBACK_API_KEY:-}
+      ALLOW_EXTERNAL_CONFIDENTIAL_DATA: ${ALLOW_EXTERNAL_CONFIDENTIAL_DATA:-false}
+      ENABLE_ONNX_EMBEDDINGS: ${ENABLE_ONNX_EMBEDDINGS:-false}
+      VAULT_API_BASE_URL: http://api:8081
+      INTERNAL_VAULT_SECRET: ${INTERNAL_VAULT_SECRET:?Set INTERNAL_VAULT_SECRET in .env.cloud}
+    depends_on:
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    networks:
+      - cloud
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:?Set Neon JDBC URL in .env.cloud}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?Set Neon DB user in .env.cloud}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Set Neon DB password in .env.cloud}
+      JPA_DDL_AUTO: validate
+      FLYWAY_ENABLED: "true"
+      RAG_API_BASE_URL: http://rag:8000
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.cloud}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.cloud}
+      TOKEN_ENC_KEY: ${TOKEN_ENC_KEY:?Set TOKEN_ENC_KEY in .env.cloud}
+      INTERNAL_VAULT_SECRET: ${INTERNAL_VAULT_SECRET:?Set INTERNAL_VAULT_SECRET in .env.cloud}
+      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:?Set Cloudflare Pages origin in .env.cloud}
+      CORS_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:?Set Cloudflare Pages origin in .env.cloud}
+      FRONTEND_URL: ${FRONTEND_URL:?Set Cloudflare Pages URL in .env.cloud}
+      INTEGRATIONS_REDIRECT_BASE_URL: ${INTEGRATIONS_REDIRECT_BASE_URL:?Set DuckDNS callback base URL in .env.cloud}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      GOOGLE_OAUTH_REDIRECT_URI: ${GOOGLE_OAUTH_REDIRECT_URI:-}
+      SLACK_CLIENT_ID: ${SLACK_CLIENT_ID:-}
+      SLACK_CLIENT_SECRET: ${SLACK_CLIENT_SECRET:-}
+      JIRA_CLIENT_ID: ${JIRA_CLIENT_ID:-}
+      JIRA_CLIENT_SECRET: ${JIRA_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      NOTION_CLIENT_ID: ${NOTION_CLIENT_ID:-}
+      NOTION_CLIENT_SECRET: ${NOTION_CLIENT_SECRET:-}
+      TRELLO_CLIENT_ID: ${TRELLO_CLIENT_ID:-}
+      TRELLO_CLIENT_SECRET: ${TRELLO_CLIENT_SECRET:-}
+      TEAMS_CLIENT_ID: ${TEAMS_CLIENT_ID:-}
+      TEAMS_CLIENT_SECRET: ${TEAMS_CLIENT_SECRET:-}
+      ZOOM_CLIENT_ID: ${ZOOM_CLIENT_ID:-}
+      ZOOM_CLIENT_SECRET: ${ZOOM_CLIENT_SECRET:-}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=70.0}
+    depends_on:
+      redis:
+        condition: service_healthy
+      rag:
+        condition: service_healthy
+    networks:
+      - cloud
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set DuckDNS domain in .env.cloud}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - cloud
+
+volumes:
+  redis_cloud_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  cloud:

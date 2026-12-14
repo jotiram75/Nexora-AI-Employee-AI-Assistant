@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B1220" />
+    <title>Nexora AI – Employee AI Assistant</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme') || 'midnight';
+          var resolved = saved;
+          if (saved === 'system') {
+            resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'daylight' : 'midnight';
+          }
+          if (resolved !== 'midnight' && resolved !== 'daylight') resolved = 'midnight';
+          document.documentElement.setAttribute('data-theme', resolved);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', resolved === 'daylight' ? '#F4F6FB' : '#0B1220');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-canvas text-fg antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

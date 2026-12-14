@@ -1,0 +1,31 @@
+{$API_DOMAIN:localhost} {
+    encode gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        -Server
+    }
+
+    @sse {
+        path /api/agent/*
+    }
+    reverse_proxy @sse api:8081 {
+        flush_interval -1
+        transport http {
+            read_timeout 320s
+            write_timeout 320s
+        }
+    }
+
+    reverse_proxy /api/* api:8081 {
+        transport http {
+            read_timeout 120s
+            write_timeout 120s
+        }
+    }
+
+    respond /health 200
+}

@@ -1,0 +1,53 @@
+const DICT = {
+  en: {
+    signIn: 'Sign In',
+    createAccount: 'Create Account',
+    continueWithGoogle: 'Continue with Google',
+    forgotPassword: 'Forgot password?',
+    rememberMe: 'Remember me',
+    chat: 'Chat',
+    today: 'Today',
+    tasks: 'Tasks',
+    learn: 'Learn',
+    progress: 'Progress',
+    integrations: 'Integrations',
+    workflows: 'Workflows',
+    activity: 'Activity',
+    admin: 'Admin',
+    settings: 'Settings',
+    logout: 'Logout',
+    stop: 'Stop',
+    send: 'Send',
+    approveAndRun: 'Approve & run',
+    reject: 'Reject',
+    undo: 'Undo',
+  },
+  fr: {
+    signIn: 'Se connecter',
+    createAccount: 'Créer un compte',
+    continueWithGoogle: 'Continuer avec Google',
+    forgotPassword: 'Mot de passe oublié ?',
+    rememberMe: 'Se souvenir de moi',
+    chat: 'Discussion',
+    today: "Aujourd'hui",
+    tasks: 'Tâches',
+    learn: 'Apprendre',
+    progress: 'Progrès',
+    integrations: 'Intégrations',
+    workflows: 'Automatisations',
+    activity: 'Activité',
+    admin: 'Admin',
+    settings: 'Paramètres',
+    logout: 'Déconnexion',
+    stop: 'Arrêter',
+    send: 'Envoyer',
+    approveAndRun: 'Approuver',
+    reject: 'Rejeter',
+    undo: 'Annuler',
+  },
+};
+
+export function t(locale, key) {
+  const lang = (locale || 'en').slice(0, 2).toLowerCase();
+  return (DICT[lang] && DICT[lang][key]) || DICT.en[key] || key;
+}

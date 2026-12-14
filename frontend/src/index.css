@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+:root[data-theme='midnight'] {
+  color-scheme: dark;
+  --bg-canvas: 11 18 32;        /* #0B1220 */
+  --bg-canvas-end: 19 30 54;    /* #131E36 */
+  --bg-surface: 21 31 51;       /* #151F33 */
+  --bg-raised: 27 39 64;        /* #1B2740 */
+  --bg-input: 15 23 42;         /* #0F172A */
+  --line: 38 51 73;             /* #263349 */
+  --line-strong: 51 65 85;      /* #334155 */
+  --fg: 241 245 249;            /* #F1F5F9 */
+  --fg-muted: 148 163 184;      /* #94A3B8 */
+  --fg-placeholder: 131 145 167;/* #8391A7 */
+  --primary-from: 37 99 235;    /* #2563EB */
+  --primary-to: 79 70 229;      /* #4F46E5 */
+  --link: 96 165 250;           /* #60A5FA */
+  --ai: 129 140 248;            /* #818CF8 */
+  --success-solid: 4 120 87;    /* #047857 */
+  --success-fg: 52 211 153;     /* #34D399 */
+  --warning-fg: 252 211 77;     /* #FCD34D */
+  --warning-line: 245 158 11;   /* #F59E0B */
+  --danger-solid: 220 38 38;    /* #DC2626 */
+  --danger-fg: 248 113 113;     /* #F87171 */
+  --info-fg: 56 189 248;        /* #38BDF8 */
+  --gold: 251 191 36;           /* #FBBF24 */
+  --streak: 251 146 60;         /* #FB923C */
+  --focus: 96 165 250;          /* #60A5FA */
+}
+
+:root[data-theme='daylight'] {
+  color-scheme: light;
+  --bg-canvas: 244 246 251;     /* #F4F6FB */
+  --bg-canvas-end: 238 242 249; /* #EEF2F9 */
+  --bg-surface: 255 255 255;    /* #FFFFFF */
+  --bg-raised: 248 250 252;     /* #F8FAFC */
+  --bg-input: 255 255 255;      /* #FFFFFF */
+  --line: 226 232 240;          /* #E2E8F0 */
+  --line-strong: 203 213 225;   /* #CBD5E1 */
+  --fg: 15 23 42;               /* #0F172A */
+  --fg-muted: 71 85 105;        /* #475569 */
+  --fg-placeholder: 100 116 139;/* #64748B */
+  --primary-from: 37 99 235;    /* #2563EB */
+  --primary-to: 79 70 229;      /* #4F46E5 */
+  --link: 29 78 216;            /* #1D4ED8 */
+  --ai: 79 70 229;              /* #4F46E5 */
+  --success-solid: 4 120 87;    /* #047857 */
+  --success-fg: 4 120 87;       /* #047857 */
+  --warning-fg: 146 64 14;      /* #92400E */
+  --warning-line: 245 158 11;   /* #F59E0B */
+  --danger-solid: 185 28 28;    /* #B91C1C */
+  --danger-fg: 185 28 28;       /* #B91C1C */
+  --info-fg: 3 105 161;         /* #0369A1 */
+  --gold: 180 83 9;             /* #B45309 */
+  --streak: 194 65 12;          /* #C2410C */
+  --focus: 37 99 235;           /* #2563EB */
+}
+
+html,
+body,
+#root {
+  height: 100dvh;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.bg-midnight-canvas {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgb(var(--primary-from) / 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 10%, rgb(var(--ai) / 0.10), transparent 55%),
+    linear-gradient(160deg, rgb(var(--bg-canvas)) 0%, rgb(var(--bg-canvas-end)) 100%);
+}
+
+.glass-panel {
+  background: rgb(var(--bg-surface) / 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgb(var(--line) / 0.75);
+}
+
+.glass-card {
+  background: rgb(var(--bg-raised) / 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(var(--line) / 0.7);
+  transition: border-color 180ms ease, transform 180ms ease, background-color 180ms ease;
+}
+
+.glass-card:hover {
+  border-color: rgb(var(--line-strong) / 0.95);
+}
+
+.bg-primary-gradient {
+  background: linear-gradient(135deg, rgb(var(--primary-from)) 0%, rgb(var(--primary-to)) 100%);
+  box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.35);
+}
+
+/* Browser autofill theme fix (Section 12.6) */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--bg-input)) inset;
+  -webkit-text-fill-color: rgb(var(--fg));
+  caret-color: rgb(var(--fg));
+  transition: background-color 9999s ease-out;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid rgb(var(--focus));
+  outline-offset: 2px;
+}
+
+/* Thin 6px scrollbars on desktop pointer devices only */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--line-strong));
+    border-radius: 9999px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
