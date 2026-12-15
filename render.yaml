@@ -2,7 +2,7 @@
 # NOTE: Manual provisioning only. Heavy ONNX inference is disabled to fit within Render's 512 MB RAM limit.
 services:
   - type: web
-    name: s5project-api
+    name: nexora-ai-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -47,7 +47,7 @@ services:
         sync: false
 
   - type: web
-    name: s5project-rag
+    name: nexora-ai-rag
     runtime: docker
     dockerfilePath: ./rag-backend/Dockerfile
     dockerContext: ./rag-backend

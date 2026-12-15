@@ -1,4 +1,4 @@
-# Frontend UI/UX Redesign Proposal (`S5project`)
+# Frontend UI/UX Redesign Proposal (Nexora AI – Employee AI Assistant)
 
 > **Status:** Design Specification Only (No code changes implemented yet)  
 > **Scope:** Redesign of `frontend/` based on the current Unified AI Assistant Platform dashboard.

@@ -16,7 +16,7 @@ set -euo pipefail
 BACKUP_DIR="${BACKUP_DIR:-./backups}"
 RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-14}"
 TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-BASENAME="s5project_${TIMESTAMP}.dump"
+BASENAME="nexora_ai_${TIMESTAMP}.dump"
 TMP_DUMP="$(mktemp "/tmp/${BASENAME}.XXXXXX")"
 OUT_FILE="${BACKUP_DIR}/${BASENAME}.age"
 

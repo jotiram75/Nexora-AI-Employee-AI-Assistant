@@ -1,4 +1,4 @@
-# Nexora AI – Employee AI Assistant (`S5project`) — Complete HLD, LLD, Features & Technology Stack
+# Nexora AI – Employee AI Assistant — Complete HLD, LLD, Features & Technology Stack
 
 This document provides the complete **High-Level Design (HLD)**, **Low-Level Design (LLD)**, **Implemented Features**, and **Tools & Technologies** inventory for **Nexora AI – Employee AI Assistant** (evolved from `employee-chatbot`).
 

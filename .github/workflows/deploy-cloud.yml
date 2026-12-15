@@ -65,7 +65,7 @@ jobs:
           username: ${{ secrets.OCI_USER }}
           key: ${{ secrets.OCI_SSH_KEY }}
           script: |
-            cd ~/S5project
+            cd ~/Nexora-AI-Employee-AI-Assistant
             git fetch origin feat/cloud-migration
             git checkout feat/cloud-migration
             git pull origin feat/cloud-migration

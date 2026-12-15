@@ -1,8 +1,8 @@
-# Nexora AI – Employee AI Assistant (`S5project`)
+# Nexora AI – Employee AI Assistant
 
 ## What Is This Project?
 
-**Nexora AI – Employee AI Assistant** (`S5project`) is a full-stack, containerized AI workplace assistant that enables employees to interact with **Google Workspace**, **third-party SaaS tools**, **Model Context Protocol (MCP) servers**, and **internal knowledge & learning systems** from a single conversational interface.
+**Nexora AI – Employee AI Assistant** is a full-stack, containerized AI workplace assistant that enables employees to interact with **Google Workspace**, **third-party SaaS tools**, **Model Context Protocol (MCP) servers**, and **internal knowledge & learning systems** from a single conversational interface.
 
 Instead of switching between separate apps for email, calendar, tasks, tickets, and internal documentation, users can ask the AI assistant in natural language (or via voice/slash commands) to search information, summarize updates, and execute multi-step actions safely.
 
@@ -36,7 +36,7 @@ Instead of switching between separate apps for email, calendar, tasks, tickets, 
 ## Folder Structure
 
 ```text
-S5project/
+Nexora-AI-Employee-AI-Assistant/
 ├── backend/                              # Java Core API (Spring Boot 3.3.5, port 8081)
 │   ├── Dockerfile                        # Multi-stage Maven + Temurin JRE 17 image
 │   ├── pom.xml                           # Maven dependencies & plugins

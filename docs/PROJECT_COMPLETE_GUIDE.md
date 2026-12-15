@@ -1,6 +1,6 @@
-# Nexora AI – Employee AI Assistant (`S5project`) — Complete Architecture, Workflows & Operations Guide
+# Nexora AI – Employee AI Assistant — Complete Architecture, Workflows & Operations Guide
 
-This document provides a complete reference for **Nexora AI – Employee AI Assistant** (`S5project`): all services and features, High-Level Design (HLD), Low-Level Design (LLD), folder structure, per-service workflows, tools & technologies, and how the project runs end to end.
+This document provides a complete reference for **Nexora AI – Employee AI Assistant**: all services and features, High-Level Design (HLD), Low-Level Design (LLD), folder structure, per-service workflows, tools & technologies, and how the project runs end to end.
 
 ---
 
@@ -102,7 +102,7 @@ Managed by Flyway in `backend/src/main/resources/db/migration/` (`spring.jpa.hib
 ## 4. Folder Structure
 
 ```text
-S5project/
+Nexora-AI-Employee-AI-Assistant/
 ├── .env / .env.example
 ├── compose.yaml                  # Main 8-service Docker Compose stack
 ├── compose.dev-tools.yml         # Optional local Postgres + SonarQube

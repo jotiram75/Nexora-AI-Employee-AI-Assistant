@@ -721,7 +721,7 @@
   {
     "provider": "internal",
     "name": "tasks.create_local",
-    "description": "Create a task in the user's local S5project task list.",
+    "description": "Create a task in the user's local Nexora AI task list.",
     "risk": "WRITE",
     "input_schema": {
       "type": "object",
@@ -736,7 +736,7 @@
   {
     "provider": "internal",
     "name": "events.create_local",
-    "description": "Create an event in the user's local S5project calendar.",
+    "description": "Create an event in the user's local Nexora AI calendar.",
     "risk": "WRITE",
     "input_schema": {
       "type": "object",

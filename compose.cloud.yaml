@@ -1,4 +1,4 @@
-name: s5project-cloud
+name: nexora-ai-cloud
 
 services:
   redis:
