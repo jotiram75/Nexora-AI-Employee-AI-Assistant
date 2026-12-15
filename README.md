@@ -36,7 +36,7 @@ Instead of switching between separate apps for email, calendar, tasks, tickets, 
 ## Folder Structure
 
 ```text
-Nexora-AI-Employee-AI-Assistant/
+Nexora AI – Employee AI Assistant/
 ├── backend/                              # Java Core API (Spring Boot 3.3.5, port 8081)
 │   ├── Dockerfile                        # Multi-stage Maven + Temurin JRE 17 image
 │   ├── pom.xml                           # Maven dependencies & plugins

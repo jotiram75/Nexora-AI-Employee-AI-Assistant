@@ -102,7 +102,7 @@ Managed by Flyway in `backend/src/main/resources/db/migration/` (`spring.jpa.hib
 ## 4. Folder Structure
 
 ```text
-Nexora-AI-Employee-AI-Assistant/
+Nexora AI – Employee AI Assistant/
 ├── .env / .env.example
 ├── compose.yaml                  # Main 8-service Docker Compose stack
 ├── compose.dev-tools.yml         # Optional local Postgres + SonarQube
