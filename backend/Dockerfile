@@ -1,6 +1,7 @@
 FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /workspace
 COPY pom.xml .
+RUN mvn -B dependency:go-offline
 COPY src ./src
 RUN mvn -B -DskipTests package
 
@@ -15,4 +16,4 @@ USER 10001
 EXPOSE 8081
 HEALTHCHECK --interval=20s --timeout=5s --start-period=60s --retries=5 \
     CMD curl --fail --silent http://localhost:8081/api/chat/health || exit 1
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/app.jar"]

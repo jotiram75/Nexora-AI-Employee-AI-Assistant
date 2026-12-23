@@ -194,5 +194,6 @@ def test_cloud_infra_configs_and_manual_gating():
     assert "ENABLE_ONNX_EMBEDDINGS" in render_yaml and 'value: "false"' in render_yaml
     assert "flush_interval -1" in caddyfile
     assert "workflow_dispatch:" in deploy_wf
-    assert "push:" not in deploy_wf
+    on_block = deploy_wf.split("\njobs:", 1)[0]
+    assert "\n  push:" not in on_block
     assert "APPROVE_CLOUD_DEPLOY" in deploy_wf

@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/api/google")
@@ -40,8 +42,21 @@ public class GoogleOAuthController {
     }
 
     @GetMapping("/oauth2callback")
-    public ResponseEntity<Void> handleOAuthCallback(@RequestParam String code, @RequestParam("state") String state) {
+    public ResponseEntity<Void> handleOAuthCallback(
+            @RequestParam(required = false) String code,
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String error) {
         String dashboardUrl = frontendUrl + "/";
+        if (error != null && !error.isBlank()) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Location", dashboardUrl + "?google_auth=error&message=" + URLEncoder.encode(error, StandardCharsets.UTF_8));
+            return new ResponseEntity<>(headers, HttpStatus.FOUND);
+        }
+        if (code == null || code.isBlank() || state == null || state.isBlank()) {
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Location", dashboardUrl + "?google_auth=error&message=missing_oauth_code_or_state");
+            return new ResponseEntity<>(headers, HttpStatus.FOUND);
+        }
         try {
             String[] parts = state.split(":");
             Long userId = Long.parseLong(parts[0]);
@@ -54,7 +69,8 @@ public class GoogleOAuthController {
 
         } catch (IOException | NumberFormatException e) {
             HttpHeaders headers = new HttpHeaders();
-            headers.add("Location", dashboardUrl + "?google_auth=error&message=" + e.getMessage());
+            String msg = e.getMessage() != null ? e.getMessage() : "oauth_callback_failed";
+            headers.add("Location", dashboardUrl + "?google_auth=error&message=" + URLEncoder.encode(msg, StandardCharsets.UTF_8));
             return new ResponseEntity<>(headers, HttpStatus.FOUND);
         }
     }

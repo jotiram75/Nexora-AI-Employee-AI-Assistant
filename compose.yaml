@@ -85,6 +85,10 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       LLM_MODEL: ${LLM_MODEL:-llama3.2:latest}
       LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_FALLBACK_PROVIDER: ${LLM_FALLBACK_PROVIDER:-}
+      LLM_FALLBACK_MODEL: ${LLM_FALLBACK_MODEL:-}
+      LLM_FALLBACK_API_KEY: ${LLM_FALLBACK_API_KEY:-}
+      ALLOW_EXTERNAL_CONFIDENTIAL_DATA: ${ALLOW_EXTERNAL_CONFIDENTIAL_DATA:-false}
       VAULT_API_BASE_URL: http://api:8081
       INTERNAL_VAULT_SECRET: ${INTERNAL_VAULT_SECRET:?Set INTERNAL_VAULT_SECRET in .env}
       AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-8}
@@ -110,6 +114,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
@@ -189,6 +195,10 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       LLM_MODEL: ${LLM_MODEL:-llama3.2:latest}
       LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_FALLBACK_PROVIDER: ${LLM_FALLBACK_PROVIDER:-}
+      LLM_FALLBACK_MODEL: ${LLM_FALLBACK_MODEL:-}
+      LLM_FALLBACK_API_KEY: ${LLM_FALLBACK_API_KEY:-}
+      ALLOW_EXTERNAL_CONFIDENTIAL_DATA: ${ALLOW_EXTERNAL_CONFIDENTIAL_DATA:-false}
       RAG_DB_HOST: postgres
       RAG_DB_PORT: 5432
       RAG_DB_NAME: ${POSTGRES_DB:?Set POSTGRES_DB in .env}

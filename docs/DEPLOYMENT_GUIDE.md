@@ -1,5 +1,7 @@
 # Deployment and Scale Readiness Guide
 
+> **AWS Production Migration**: For the AWS EC2 (`t3.small`) + Docker Hub + GHCR + GitHub OIDC/SSM + Cloudflare Pages deployment instructions, see [AWS_DEPLOYMENT_GUIDE.md](AWS_DEPLOYMENT_GUIDE.md).
+
 ## Readiness decision
 
 The repository now has a portable Docker Compose baseline for local development and a single-host evaluation. It is **not ready for an internet-facing production deployment** and it has **not been load-tested for 100 concurrent users**.

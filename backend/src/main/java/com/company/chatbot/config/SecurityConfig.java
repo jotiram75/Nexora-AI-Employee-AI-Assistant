@@ -21,6 +21,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import jakarta.servlet.DispatcherType;
 import java.util.Arrays;
 import java.util.List;
 
@@ -64,6 +65,8 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .authorizeHttpRequests(auth -> auth
+                // Allow Servlet async/error dispatches (required for SSE Flux streaming after initial REQUEST auth)
+                .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                 // Public auth, health, OAuth callbacks, internal vault (verified by shared secret), and backward-compatible APIs
                 .requestMatchers("/api/auth/**", "/api/departments").permitAll()
                 .requestMatchers("/api/chat/health", "/api/enhanced-chat/rag-health", "/api/status", "/actuator/**").permitAll()

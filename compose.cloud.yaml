@@ -1,9 +1,17 @@
 name: nexora-ai-cloud
 
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    mem_limit: 96m
+    logging: *default-logging
     command:
       - "redis-server"
       - "--appendonly"
@@ -25,13 +33,12 @@ services:
       - cloud
 
   rag:
-    build:
-      context: ./rag-backend
-      dockerfile: Dockerfile
-      args:
-        INSTALL_ONNX: ${INSTALL_ONNX:-true}
+    image: ghcr.io/${GHCR_OWNER:?Set GHCR_OWNER in .env.cloud}/nexora-ai-rag:${IMAGE_TAG:?Set IMAGE_TAG}
     restart: unless-stopped
+    mem_limit: 320m
+    logging: *default-logging
     environment:
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-1}
       RAG_DATABASE_URL: ${RAG_DATABASE_URL:?Set Neon RAG_DATABASE_URL in .env.cloud}
       RAG_DB_POOL_MIN_SIZE: ${RAG_DB_POOL_MIN_SIZE:-2}
       RAG_DB_POOL_MAX_SIZE: ${RAG_DB_POOL_MAX_SIZE:-10}
@@ -58,6 +65,12 @@ services:
       INTERNAL_VAULT_SECRET: ${INTERNAL_VAULT_SECRET:?Set INTERNAL_VAULT_SECRET in .env.cloud}
       AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-8}
       AGENT_STRICT_WRITE_CONFIRM: ${AGENT_STRICT_WRITE_CONFIRM:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     depends_on:
       redis:
         condition: service_healthy
@@ -65,13 +78,11 @@ services:
       - cloud
 
   worker:
-    build:
-      context: ./rag-backend
-      dockerfile: Dockerfile
-      args:
-        INSTALL_ONNX: ${INSTALL_ONNX:-true}
+    image: ghcr.io/${GHCR_OWNER:?Set GHCR_OWNER in .env.cloud}/nexora-ai-rag:${IMAGE_TAG:?Set IMAGE_TAG}
     command: ["python", "worker.py"]
     restart: unless-stopped
+    mem_limit: 224m
+    logging: *default-logging
     environment:
       RAG_DATABASE_URL: ${RAG_DATABASE_URL:?Set Neon RAG_DATABASE_URL in .env.cloud}
       REDIS_HOST: redis
@@ -87,6 +98,12 @@ services:
       ENABLE_ONNX_EMBEDDINGS: ${ENABLE_ONNX_EMBEDDINGS:-false}
       VAULT_API_BASE_URL: http://api:8081
       INTERNAL_VAULT_SECRET: ${INTERNAL_VAULT_SECRET:?Set INTERNAL_VAULT_SECRET in .env.cloud}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, redis; r=redis.Redis(host='redis', port=6379, password=os.getenv('REDIS_PASSWORD')); r.ping()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     depends_on:
       redis:
         condition: service_healthy
@@ -96,10 +113,10 @@ services:
       - cloud
 
   api:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: ${DOCKERHUB_USERNAME:?Set DOCKERHUB_USERNAME in .env.cloud}/nexora-ai-backend:${IMAGE_TAG:?Set IMAGE_TAG}
     restart: unless-stopped
+    mem_limit: 768m
+    logging: *default-logging
     environment:
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:?Set Neon JDBC URL in .env.cloud}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?Set Neon DB user in .env.cloud}
@@ -134,7 +151,13 @@ services:
       TEAMS_CLIENT_SECRET: ${TEAMS_CLIENT_SECRET:-}
       ZOOM_CLIENT_ID: ${ZOOM_CLIENT_ID:-}
       ZOOM_CLIENT_SECRET: ${ZOOM_CLIENT_SECRET:-}
-      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=70.0}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=65.0 -XX:+ExitOnOutOfMemoryError}
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://localhost:8081/api/chat/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     depends_on:
       redis:
         condition: service_healthy
@@ -146,6 +169,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    mem_limit: 96m
+    logging: *default-logging
     ports:
       - "80:80"
       - "443:443"
@@ -155,6 +180,12 @@ services:
       - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     depends_on:
       api:
         condition: service_healthy
